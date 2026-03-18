@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>School Management System</title>
+
+<style>
+body{
+font-family:Arial;
+background:url("https://images.unsplash.com/photo-1580582932707-520aed937b7b") center/cover no-repeat;
+text-align:center;
+margin:0;
+}
+
+.box{
+background:white;
+width:360px;
+padding:20px;
+margin:80px auto;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+
+.logo{
+width:90px;
+}
+
+input,button,select,textarea{
+width:90%;
+padding:10px;
+margin:6px;
+}
+
+button{
+background:#2ecc71;
+border:none;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#27ae60;
+}
+
+.hidden{
+display:none;
+}
+
+table{
+margin:auto;
+border-collapse:collapse;
+}
+
+table,td,th{
+border:1px solid black;
+padding:6px;
+}
+
+nav a{
+margin:10px;
+cursor:pointer;
+color:blue;
+}
+
+footer{
+margin-top:40px;
+padding:12px;
+background:#222;
+color:white;
+text-align:center;
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+<img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/1/19/School_icon.png">
+<h2>School Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p><a onclick="forgot()">Forgot Password?</a></p>
+<p>Login Count: <span id="loginCount">0</span></p>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="box hidden" id="adminDash">
+<h2>Admin Dashboard</h2>
+<nav>
+<a onclick="showEnroll()">Enroll Student</a>
+<a onclick="showTeacher()">Create Teacher</a>
+<a onclick="logout()">Logout</a>
+</nav>
+<br>
+<div id="enrollSection">
+<h3>Enroll Student</h3>
+<input id="studentName" placeholder="Student Name (Ali Boy / Sara Girl)">
+<button onclick="addStudent()">Enroll</button>
+</div>
+<div id="teacherSection" class="hidden">
+<h3>Create Teacher</h3>
+<input id="teacherName" placeholder="Teacher Username">
+<input id="teacherPass" placeholder="Password">
+<button onclick="addTeacher()">Create Teacher</button>
+</div>
+<h3>Students</h3>
+<table id="studentTable">
+<tr><th>Name</th><th>Delete</th></tr>
+</table>
+</div>
+
+<!-- STAFF DASHBOARD -->
+<div class="box hidden" id="staffDash">
+<h2>Staff Dashboard</h2>
+<select id="studentSelect"></select>
+<input id="hw" placeholder="Homework (20)">
+<input id="t1" placeholder="Test1 (15)">
+<input id="t2" placeholder="Test2 (15)">
+<input id="exam" placeholder="Exam (30)">
+<input id="project" placeholder="Project (20)">
+<button onclick="saveGrade()">Save Grade</button>
+<br>
+<button onclick="openHomework()">Homework</button>
+<br><br>
+<button onclick="printReport()">Print Report Card</button>
+<br><br>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- HOMEWORK PAGE -->
+<div class="box hidden" id="homeworkBox">
+<h2>Homework Upload</h2>
+<textarea id="hwText" placeholder="Write homework instructions"></textarea>
+<input type="file">
+<button onclick="submitHomework()">Submit Homework</button>
+<button onclick="backStaff()">Back</button>
+</div>
+
+<script>
+// ===== LOGIN COUNT =====
+let count = localStorage.getItem("loginCount") || 0
+loginCount.innerText = count
+
+// ===== LOGIN =====
+function login(){
+let u=user.value
+let p=pass.value
+if(u=="admin" && p=="1234"){
+count++
+localStorage.setItem("loginCount",count)
+loginBox.classList.add("hidden")
+adminDash.classList.remove("hidden")
+}else{
+let teachers=JSON.parse(localStorage.getItem("teachers")||"[]")
+let t=teachers.find(x=>x.name==u && x.pass==p)
+if(t){
+loginBox.classList.add("hidden")
+staffDash.classList.remove("hidden")
+updateStudentSelect()
+}else{
+alert("Wrong username or password")
+}
+}
+}
+
+// ===== FORGOT PASSWORD =====
+function forgot(){ alert("Contact Admin / IT") }
+
+// ===== LOGOUT =====
+function logout(){
+if(confirm("Are you sure do you want to logout?")){
+location.reload()
+}
+}
+
+// ===== STUDENTS =====
+function addStudent(){
+let students=JSON.parse(localStorage.getItem("students")||"[]")
+students.push(studentName.value)
+localStorage.setItem("students",JSON.stringify(students))
+renderStudents()
+}
+function deleteStudent(i){
+let students=JSON.parse(localStorage.getItem("students")||"[]")
+students.splice(i,1)
+localStorage.setItem("students",JSON.stringify(students))
+renderStudents()
+}
+function renderStudents(){
+let students=JSON.parse(localStorage.getItem("students")||"[]")
+studentTable.innerHTML="<tr><th>Name</th><th>Delete</th></tr>"
+students.forEach((s,i)=>{
+studentTable.innerHTML+=`<tr><td>${s}</td><td><button onclick="deleteStudent(${i})">Delete</button></td></tr>`
+})
+}
+renderStudents()
+
+// ===== TEACHER =====
+function addTeacher(){
+let teachers=JSON.parse(localStorage.getItem("teachers")||"[]")
+teachers.push({name:teacherName.value, pass:teacherPass.value})
+localStorage.setItem("teachers",JSON.stringify(teachers))
+alert("Teacher created")
+}
+
+// ===== NAVIGATION =====
+function showEnroll(){ enrollSection.classList.remove("hidden"); teacherSection.classList.add("hidden") }
+function showTeacher(){ teacherSection.classList.remove("hidden"); enrollSection.classList.add("hidden") }
+
+// ===== STAFF =====
+function updateStudentSelect(){
+let students=JSON.parse(localStorage.getItem("students")||"[]")
+studentSelect.innerHTML=""
+students.forEach(s=>{ studentSelect.innerHTML+=`<option>${s}</option>` })
+}
+function saveGrade(){ alert("Grades saved") }
+
+// ===== HOMEWORK =====
+function openHomework(){ staffDash.classList.add("hidden"); homeworkBox.classList.remove("hidden") }
+function backStaff(){ homeworkBox.classList.add("hidden"); staffDash.classList.remove("hidden") }
+function submitHomework(){ alert("Homework uploaded") }
+
+// ===== REPORT CARD =====
+function printReport(){
+let student=studentSelect.value.toLowerCase()
+let photo=""
+if(student.includes("girl")){
+photo="https://cdn-icons-png.flaticon.com/512/4140/4140047.png"
+}else if(student.includes("boy")){
+photo="https://cdn-icons-png.flaticon.com/512/4140/4140051.png"
+}else{
+photo="https://cdn-icons-png.flaticon.com/512/1995/1995574.png"
+}
+let w=window.open()
+w.document.write(`
+<center>
+<img src="https://upload.wikimedia.org/wikipedia/commons/1/19/School_icon.png" width="80">
+<h2>School Report Card</h2>
+</center>
+<center>
+<img src="${photo}" style="width:80px; height:80px; object-fit:cover; border-radius:50%;">
+</center>
+<p><b>Student:</b> ${studentSelect.value}</p>
+<p>Homework: ${hw.value}</p>
+<p>Test1: ${t1.value}</p>
+<p>Test2: ${t2.value}</p>
+<p>Exam: ${exam.value}</p>
+<p>Project: ${project.value}</p>
+<button onclick="window.print()">Print</button>
+`)
+}
+</script>
+
+<footer>
+Designed by Eyad © 2026
+</footer>
+
+</body>
+</html>
